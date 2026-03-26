@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mini Dash Game</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #111; }
+    canvas { display: block; background: #222; }
+  </style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let player, obstacles, speed, input;
+
+// RESET GAME
+function resetGame() {
+  player = {
+    x: 100,
+    y: canvas.height / 2,
+    size: 20,
+    velY: 0,
+    gravity: 0.5,
+    mode: "cube",
+    alive: true
+  };
+
+  obstacles = [];
+  speed = 5;
+  input = false;
+}
+
+resetGame();
+
+// Generate obstacles
+setInterval(() => {
+  if (player.alive) {
+    obstacles.push({
+      x: canvas.width,
+      y: canvas.height - 50,
+      size: 40
+    });
+  }
+}, 1200);
+
+// Controls
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") input = true;
+
+  if (e.key === "1") player.mode = "cube";
+  if (e.key === "2") player.mode = "ship";
+  if (e.key === "3") player.mode = "wave";
+  if (e.key === "4") player.mode = "ball";
+  if (e.key === "5") player.mode = "spider";
+  if (e.key === "6") player.mode = "swing";
+
+  // Retry
+  if (e.key.toLowerCase() === "r") {
+    resetGame();
+  }
+});
+
+document.addEventListener("keyup", e => {
+  if (e.code === "Space") input = false;
+});
+
+// Physics
+function updatePlayer() {
+  switch(player.mode) {
+    case "cube":
+      if (input && player.y >= canvas.height - 50) {
+        player.velY = -12;
+      }
+      player.velY += player.gravity;
+      break;
+
+    case "ship":
+      player.velY += input ? -0.6 : 0.6;
+      break;
+
+    case "wave":
+      player.velY = input ? -8 : 8;
+      break;
+
+    case "ball":
+      if (input) {
+        player.gravity *= -1;
+        input = false;
+      }
+      player.velY += player.gravity;
+      break;
+
+    case "spider":
+      if (input) {
+        player.y = player.y < canvas.height / 2
+          ? canvas.height - 50
+          : 50;
+        input = false;
+      }
+      player.velY = 0;
+      break;
+
+    case "swing":
+      player.velY += input ? -0.7 : 0.7;
+      break;
+  }
+
+  player.y += player.velY;
+
+  if (player.y > canvas.height - 50) {
+    player.y = canvas.height - 50;
+    player.velY = 0;
+  }
+  if (player.y < 0) {
+    player.y = 0;
+    player.velY = 0;
+  }
+}
+
+// Draw triangle spike
+function drawTriangle(x, y, size) {
+  ctx.beginPath();
+  ctx.moveTo(x, y + size);
+  ctx.lineTo(x + size / 2, y);
+  ctx.lineTo(x + size, y + size);
+  ctx.closePath();
+  ctx.fill();
+}
+
+// Collision (simple box for now)
+function checkCollision(obs) {
+  return player.x < obs.x + obs.size &&
+         player.x + player.size > obs.x &&
+         player.y < obs.y + obs.size &&
+         player.y + player.size > obs.y;
+}
+
+// Game loop
+function update() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  updatePlayer();
+
+  // Player
+  ctx.fillStyle = "cyan";
+  ctx.fillRect(player.x, player.y, player.size, player.size);
+
+  // Obstacles (triangles)
+  ctx.fillStyle = "red";
+  obstacles.forEach((obs, i) => {
+    obs.x -= speed;
+
+    drawTriangle(obs.x, obs.y, obs.size);
+
+    if (checkCollision(obs)) {
+      player.alive = false;
+    }
+
+    if (obs.x + obs.size < 0) {
+      obstacles.splice(i, 1);
+    }
+  });
+
+  // Game over
+  if (!player.alive) {
+    ctx.fillStyle = "white";
+    ctx.font = "40px Arial";
+    ctx.fillText("Game Over", canvas.width/2 - 120, canvas.height/2);
+    ctx.font = "20px Arial";
+    ctx.fillText("Press R to Retry", canvas.width/2 - 90, canvas.height/2 + 40);
+    return;
+  }
+
+  requestAnimationFrame(update);
+}
+
+update();
+</script>
+</body>
+</html> 
+function resetGame() {
+  player = {
+    x: 100,
+    y: canvas.height / 2,
+    size: 20,
+    velY: 0,
+    gravity: 0.5,
+    mode: "cube",
+    alive: true
+  };
+
+  obstacles = [];
+  speed = 5;
+  input = false;
+
+  distance = 0;
+  switchedToShip = false;
+}
